@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SemiAI — Test Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── ARCTIC LIGHT THEME ──────────────────────────────────────────────────
+   Palette:
+     Page bg        #f0f4f8   (pale slate)
+     Surface        #ffffff   (white cards)
+     Surface raised #f7f9fc   (subtle lift)
+     Border         #e2e8f0   (cool gray)
+     Border hover   #cbd5e1
+     Blue primary   #2563eb
+     Blue mid       #3b82f6
+     Blue light     #dbeafe
+     Blue xlight    #eff6ff
+     Green          #16a34a   success / yield good
+     Green bg       #f0fdf4
+     Red            #dc2626   failure / critical
+     Red bg         #fef2f2
+     Amber          #d97706   warning / medium
+     Amber bg       #fffbeb
+     Text primary   #0f172a
+     Text secondary #475569
+     Text muted     #94a3b8
+     Text placeholder #cbd5e1
+─────────────────────────────────────────────────────────────────────── */
+:root{
+  --page:#f0f4f8;
+  --surface:#ffffff;
+  --surface2:#f7f9fc;
+  --surface3:#eef2f7;
+  --border:#e2e8f0;
+  --border2:#cbd5e1;
+  --blue:#2563eb;
+  --blue2:#3b82f6;
+  --blue3:#60a5fa;
+  --bluebg:#eff6ff;
+  --bluebg2:#dbeafe;
+  --green:#16a34a;
+  --greenbg:#f0fdf4;
+  --red:#dc2626;
+  --redbg:#fef2f2;
+  --amber:#d97706;
+  --amberbg:#fffbeb;
+  --purple:#7c3aed;
+  --purplebg:#f5f3ff;
+  --txt:#0f172a;
+  --txt2:#475569;
+  --txt3:#94a3b8;
+  --txt4:#cbd5e1;
+  --font:'Inter',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  --r:8px;--r2:12px;--r3:16px;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+  --shadow2:0 4px 12px rgba(15,23,42,.08),0 2px 4px rgba(15,23,42,.04);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--page);color:var(--txt);font-family:var(--font);font-size:13px;-webkit-font-smoothing:antialiased;}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;box-shadow:var(--shadow);}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{height:52px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;box-shadow:var(--shadow);}
+.content{flex:1;display:flex;overflow:hidden;}
+.dash{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;}
+.right-panel{width:400px;border-left:1px solid var(--border);display:flex;flex-direction:column;background:var(--surface);flex-shrink:0;}
+
+/* ── SIDEBAR ── */
+.logo{padding:16px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.logo-mark{width:32px;height:32px;background:var(--blue);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:500;color:#fff;flex-shrink:0;}
+.logo-name{font-size:14px;font-weight:600;color:var(--txt);letter-spacing:-.01em;}
+.logo-sub{font-size:10px;color:var(--txt3);margin-top:1px;}
+.nav{padding:10px 0;flex:1;overflow-y:auto;}
+.nav-sec{padding:12px 16px 4px;font-size:10px;font-weight:600;color:var(--txt4);letter-spacing:.08em;text-transform:uppercase;}
+.nav-item{padding:7px 16px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--txt2);transition:all .12s;border-radius:0;position:relative;}
+.nav-item:hover{color:var(--txt);background:var(--surface2);}
+.nav-item.active{color:var(--blue);background:var(--bluebg);font-weight:500;}
+.nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--blue);border-radius:0 2px 2px 0;}
+.nd{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.sys-foot{padding:12px 16px;border-top:1px solid var(--border);background:var(--surface2);}
+.sf-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;font-size:10px;}
+.sf-row:last-child{margin-bottom:0;}
+.sf-label{color:var(--txt3);}
+.s-ok{color:var(--green);font-family:var(--mono);font-size:10px;font-weight:500;}
+.s-warn{color:var(--amber);font-family:var(--mono);font-size:10px;font-weight:500;}
+.s-err{color:var(--red);font-family:var(--mono);font-size:10px;font-weight:500;}
+
+/* ── TOPBAR ── */
+.page-title{font-size:14px;font-weight:600;color:var(--txt);}
+.page-sub{font-size:11px;color:var(--txt3);margin-top:1px;}
+.spacer{flex:1;}
+.live-pill{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:500;color:var(--green);background:var(--greenbg);border:1px solid #bbf7d0;border-radius:20px;padding:4px 10px;}
+.ld{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+.tbtn{padding:6px 14px;border-radius:var(--r);font-size:12px;font-family:var(--font);cursor:pointer;font-weight:500;transition:all .12s;letter-spacing:-.01em;}
+.tbtn-p{background:var(--blue);color:#fff;border:1px solid var(--blue);}
+.tbtn-p:hover{background:#1d4ed8;border-color:#1d4ed8;}
+.tbtn-g{background:var(--surface);color:var(--txt2);border:1px solid var(--border);}
+.tbtn-g:hover{border-color:var(--border2);color:var(--txt);background:var(--surface2);}
+
+/* ── SECTION HEADING ── */
+.section-title{font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px;}
+
+/* ── KPI METRICS ── */
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;cursor:pointer;transition:all .15s;box-shadow:var(--shadow);}
+.mc:hover{box-shadow:var(--shadow2);border-color:var(--border2);transform:translateY(-1px);}
+.mc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.mc-label{font-size:11px;font-weight:500;color:var(--txt3);}
+.mc-icon{width:28px;height:28px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.mc-val{font-size:22px;font-weight:600;line-height:1;letter-spacing:-.02em;margin-bottom:4px;}
+.mc-sub{font-size:11px;color:var(--txt3);}
+.mc-delta{font-size:11px;font-weight:500;margin-top:3px;}
+.delta-up{color:var(--green);}
+.delta-dn{color:var(--red);}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow);}
+.ch{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface);}
+.ct{font-size:12px;font-weight:600;color:var(--txt);display:flex;align-items:center;gap:7px;}
+.ct-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;background:var(--bluebg2);color:var(--blue);}
+.cb{padding:14px 16px;}
+
+/* ── ROW 2 ── */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* ── SERVICE GRID ── */
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.svc{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 12px;display:flex;align-items:center;gap:9px;cursor:pointer;transition:all .12s;}
+.svc:hover{background:var(--bluebg);border-color:var(--blue2);box-shadow:var(--shadow);}
+.svc-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.svc-dot.g{background:var(--green);}
+.svc-dot.a{background:var(--amber);}
+.svc-name{font-size:12px;font-weight:500;color:var(--txt);}
+.svc-meta{font-size:10px;color:var(--txt3);font-family:var(--mono);margin-top:1px;}
+.svc-model{font-size:10px;font-family:var(--mono);color:var(--blue);background:var(--bluebg);border:1px solid var(--bluebg2);border-radius:4px;padding:2px 6px;margin-left:auto;white-space:nowrap;font-weight:500;}
+
+/* ── YIELD ── */
+.yield-wrap{display:flex;gap:16px;align-items:center;margin-bottom:14px;}
+.g-val{font-size:28px;font-weight:600;color:var(--green);letter-spacing:-.02em;line-height:1;}
+.g-label{font-size:11px;color:var(--txt3);font-weight:500;text-transform:uppercase;letter-spacing:.05em;}
+.g-trend{font-size:12px;font-weight:500;margin-top:3px;}
+.bars{display:flex;align-items:flex-end;gap:2px;height:52px;}
+.bar{flex:1;border-radius:2px 2px 0 0;min-width:3px;transition:opacity .2s;}
+.bar:hover{opacity:.7;}
+.chart-label{font-size:10px;color:var(--txt3);margin-top:5px;text-align:right;}
+
+/* ── ANOMALY TABLE ── */
+.at{width:100%;border-collapse:collapse;font-size:12px;}
+.at th{text-align:left;padding:8px 12px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--txt3);border-bottom:1px solid var(--border);background:var(--surface2);}
+.at td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--txt);}
+.at tr:last-child td{border-bottom:none;}
+.at tbody tr:hover td{background:var(--bluebg);}
+.sev{padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap;}
+.sh{background:var(--redbg);color:var(--red);border:1px solid #fecaca;}
+.sm{background:var(--amberbg);color:var(--amber);border:1px solid #fde68a;}
+.sl{background:var(--greenbg);color:var(--green);border:1px solid #bbf7d0;}
+.val-red{color:var(--red);font-weight:500;font-family:var(--mono);}
+.val-amber{color:var(--amber);font-weight:500;font-family:var(--mono);}
+.val-normal{color:var(--txt2);font-family:var(--mono);}
+.abtn{background:transparent;border:1px solid var(--border);border-radius:var(--r);padding:3px 9px;font-size:10px;font-weight:500;color:var(--txt2);cursor:pointer;transition:all .12s;}
+.abtn:hover{border-color:var(--blue2);color:var(--blue);background:var(--bluebg);}
+
+/* ── EQUIPMENT ── */
+.er{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.er:last-child{border-bottom:none;}
+.en{font-size:12px;font-weight:500;color:var(--txt);width:88px;flex-shrink:0;}
+.et{font-size:10px;color:var(--txt3);width:72px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hbar{flex:1;height:6px;background:var(--surface3);border-radius:3px;overflow:hidden;}
+.hfill{height:100%;border-radius:3px;transition:width .4s ease;}
+.hs{font-size:12px;font-weight:600;font-family:var(--mono);width:36px;text-align:right;flex-shrink:0;}
+.eg{width:20px;height:20px;border-radius:5px;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.ea{font-size:10px;font-weight:600;color:var(--amber);background:var(--amberbg);border:1px solid #fde68a;border-radius:4px;padding:1px 5px;flex-shrink:0;}
+
+/* ══════════════════════════════════════
+   RIGHT PANEL — FLOW + CHAT
+══════════════════════════════════════ */
+.panel-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface2);}
+.ptab{flex:1;padding:10px 0;text-align:center;font-size:12px;font-weight:500;color:var(--txt3);cursor:pointer;transition:all .12s;border-bottom:2px solid transparent;}
+.ptab:hover{color:var(--txt2);}
+.ptab.active{color:var(--blue);border-bottom-color:var(--blue);background:var(--surface);}
+.panel-body{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+
+/* ── FLOW VIEW ── */
+.flow-view{flex:1;overflow-y:auto;padding:14px;}
+.flow-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;gap:10px;}
+.fe-icon{width:44px;height:44px;background:var(--bluebg);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--blue);}
+.fe-text{font-size:12px;color:var(--txt3);text-align:center;line-height:1.6;}
+
+/* Flow step */
+.flow-step{margin-bottom:10px;border-radius:var(--r2);overflow:hidden;border:1px solid var(--border);animation:stepIn .22s ease;box-shadow:var(--shadow);}
+@keyframes stepIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fsh{display:flex;align-items:center;gap:8px;padding:9px 12px;background:var(--surface2);}
+.fsi{font-size:14px;flex-shrink:0;}
+.fst{font-size:12px;font-weight:600;color:var(--txt);flex:1;}
+.fsb-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;}
+.fsb{padding:10px 12px;font-size:11px;color:var(--txt2);line-height:1.6;background:var(--surface);}
+
+/* Step types */
+.fs-status .fsh{background:#f8fafc;}
+.fs-plan .fsh{background:var(--bluebg);}
+.fs-plan{border-color:var(--blue2);}
+.fs-plan .fst{color:var(--blue);}
+.fs-tool-run .fsh{background:var(--amberbg);}
+.fs-tool-run{border-color:#fde68a;}
+.fs-tool-run .fst{color:var(--amber);}
+.fs-tool-done .fsh{background:var(--greenbg);}
+.fs-tool-done{border-color:#bbf7d0;}
+.fs-tool-done .fst{color:var(--green);}
+.fs-answer .fsh{background:var(--purplebg);}
+.fs-answer{border-color:#ddd6fe;}
+.fs-answer .fst{color:var(--purple);}
+
+.spinner{width:12px;height:12px;border:2px solid var(--border2);border-top-color:var(--blue2);border-radius:50%;animation:spin .65s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tool-detail{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:7px 10px;margin-top:6px;font-size:10px;font-family:var(--mono);color:var(--txt2);line-height:1.6;}
+.td-key{color:var(--txt3);}
+.td-model{color:var(--purple);font-weight:500;}
+.td-val{color:var(--blue);}
+.answer-stream{font-size:12px;line-height:1.7;color:var(--txt);}
+.answer-stream strong{color:var(--blue);font-weight:600;}
+.answer-stream code{font-family:var(--mono);font-size:10px;background:var(--bluebg);color:var(--blue);padding:1px 5px;border-radius:4px;}
+
+/* ── CHAT ── */
+.chat-view{flex:1;display:flex;flex-direction:column;}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.msg{display:flex;gap:8px;animation:msgIn .18s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.mav{width:24px;height:24px;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;margin-top:2px;}
+.msg-user .mav{background:var(--bluebg2);color:var(--blue);border:1px solid var(--blue3);}
+.msg-ai .mav{background:var(--blue);color:#fff;}
+.mbubble{max-width:88%;padding:9px 12px;border-radius:var(--r2);font-size:12px;line-height:1.6;border:1px solid var(--border);box-shadow:var(--shadow);}
+.msg-user .mbubble{background:var(--bluebg);border-color:var(--bluebg2);color:var(--txt);}
+.msg-ai .mbubble{background:var(--surface);color:var(--txt);}
+.msg-ai .mbubble strong{color:var(--blue);font-weight:600;}
+.msg-ai .mbubble code{font-family:var(--mono);font-size:10px;background:var(--bluebg);color:var(--blue);padding:1px 5px;border-radius:4px;}
+.mmeta{font-size:10px;color:var(--txt3);margin-top:3px;}
+
+/* ── INPUT ── */
+.input-area{padding:12px;border-top:1px solid var(--border);background:var(--surface2);}
+.quick-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
+.qc{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:10px;font-weight:500;color:var(--txt2);cursor:pointer;transition:all .12s;white-space:nowrap;}
+.qc:hover{border-color:var(--blue2);color:var(--blue);background:var(--bluebg);}
+.input-row{display:flex;gap:8px;align-items:flex-end;}
+.ci{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:8px 12px;color:var(--txt);font-family:var(--font);font-size:12px;outline:none;resize:none;min-height:36px;max-height:80px;line-height:1.5;transition:border-color .12s;box-shadow:var(--shadow);}
+.ci:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(37,99,235,.08);}
+.ci::placeholder{color:var(--txt4);}
+.sbtn{width:36px;height:36px;background:var(--blue);border:none;border-radius:var(--r2);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s;color:#fff;font-size:14px;box-shadow:var(--shadow);}
+.sbtn:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:var(--shadow2);}
+.sbtn:disabled{background:var(--border2);cursor:not-allowed;transform:none;box-shadow:none;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:var(--txt3);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<nav class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">SI</div>
+    <div>
+      <div class="logo-name">SemiAI</div>
+      <div class="logo-sub">Local Models · Arctic Light</div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-sec">Monitor</div>
+    <div class="nav-item active">
+      <div class="nd" style="background:var(--blue)"></div>Dashboard
+    </div>
+    <div class="nav-item">
+      <div class="nd" style="background:var(--txt4)"></div>Live Feed
+    </div>
+
+    <div class="nav-sec">Ask Agent</div>
+    <div class="nav-item" onclick="sendQ('Classify failures for LOT-2026-0312')">
+      <div class="nd" style="background:var(--red)"></div>Failure Class.
+    </div>
+    <div class="nav-item" onclick="sendQ('Detect anomalies on all equipment')">
+      <div class="nd" style="background:var(--amber)"></div>Anomaly Detect.
+    </div>
+    <div class="nav-item" onclick="sendQ('Predict yield for LOT-2026-0312 next 24h')">
+      <div class="nd" style="background:var(--green)"></div>Yield Predict.
+    </div>
+    <div class="nav-item" onclick="sendQ('Optimize test plan TP_LOGIC_28NM_V4.2 for balanced speed')">
+      <div class="nd" style="background:var(--amber)"></div>Test Optim.
+    </div>
+    <div class="nav-item" onclick="sendQ('Check health of all equipment in the fleet')">
+      <div class="nd" style="background:var(--blue)"></div>Equip. Health
+    </div>
+
+    <div class="nav-sec">Platform</div>
+    <div class="nav-item">
+      <div class="nd" style="background:var(--txt4)"></div>Model Store
+    </div>
+    <div class="nav-item">
+      <div class="nd" style="background:var(--txt4)"></div>MCP Tools
+    </div>
+  </div>
+
+  <div class="sys-foot">
+    <div class="sf-row"><span class="sf-label">API Gateway</span><span class="s-ok" id="s-api">checking...</span></div>
+    <div class="sf-row"><span class="sf-label">MCP Server</span><span class="s-warn" id="s-mcp">—</span></div>
+    <div class="sf-row"><span class="sf-label">Ollama</span><span class="s-ok" id="s-ollama">—</span></div>
+    <div class="sf-row"><span class="sf-label">Agent</span><span class="s-ok" id="s-agent">qwen2.5:0.5b</span></div>
+  </div>
+</nav>
+
+<!-- ═══════ MAIN ═══════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="page-title">Semiconductor Test Intelligence</div>
+      <div class="page-sub" id="t-sub">fab-alpha · lot-2026-0312 · wafer sort</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="live-pill"><div class="ld"></div>Live</div>
+    <button class="tbtn tbtn-g" onclick="loadDashboard()">↺ Refresh</button>
+    <button class="tbtn tbtn-p" onclick="sendQ('Full fab analysis: KPIs, anomalies, yield forecast, equipment risk and recommendations')">▶ Run Analysis</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════ DASHBOARD ═══════ -->
+    <div class="dash">
+
+      <!-- KPI STRIP -->
+      <div class="metrics">
+        <div class="mc" onclick="sendQ('What are the current yield limiters for LOT-2026-0312?')">
+          <div class="mc-top">
+            <span class="mc-label">Yield Rate</span>
+            <div class="mc-icon" style="background:var(--greenbg)">📈</div>
+          </div>
+          <div class="mc-val" style="color:var(--green)" id="k-yield">—</div>
+          <div class="mc-sub">Current lot</div>
+          <div class="mc-delta delta-up" id="k-yield-d">— vs target</div>
+        </div>
+
+        <div class="mc" onclick="sendQ('Classify the current die failures for LOT-2026-0312')">
+          <div class="mc-top">
+            <span class="mc-label">Failures (1h)</span>
+            <div class="mc-icon" style="background:var(--redbg)">⚠</div>
+          </div>
+          <div class="mc-val" style="color:var(--red)" id="k-fail">—</div>
+          <div class="mc-sub">Active lot</div>
+          <div class="mc-delta delta-dn" id="k-fail-d">—</div>
+        </div>
+
+        <div class="mc" onclick="sendQ('Show all active anomalies and SPC actions')">
+          <div class="mc-top">
+            <span class="mc-label">Anomalies</span>
+            <div class="mc-icon" style="background:var(--amberbg)">🔔</div>
+          </div>
+          <div class="mc-val" style="color:var(--amber)" id="k-anom">—</div>
+          <div class="mc-sub">Active alerts</div>
+          <div class="mc-delta delta-dn" id="k-anom-d">—</div>
+        </div>
+
+        <div class="mc" onclick="sendQ('How can we improve test coverage and optimize the test plan?')">
+          <div class="mc-top">
+            <span class="mc-label">Test Coverage</span>
+            <div class="mc-icon" style="background:var(--bluebg)">✓</div>
+          </div>
+          <div class="mc-val" style="color:var(--blue)" id="k-cov">—</div>
+          <div class="mc-sub">ATE tests</div>
+          <div class="mc-delta delta-up">↑ +0.4%</div>
+        </div>
+
+        <div class="mc" onclick="sendQ('Which equipment needs maintenance urgently?')">
+          <div class="mc-top">
+            <span class="mc-label">Fleet Health</span>
+            <div class="mc-icon" style="background:var(--amberbg)">🔧</div>
+          </div>
+          <div class="mc-val" style="color:var(--amber)" id="k-equip">—</div>
+          <div class="mc-sub">Avg score</div>
+          <div class="mc-delta delta-dn" id="k-equip-d">—</div>
+        </div>
+      </div>
+
+      <!-- ROW 2 -->
+      <div class="row2">
+
+        <!-- MCP Tools -->
+        <div class="card">
+          <div class="ch">
+            <div class="ct">MCP Tools &amp; Local Models
+              <span class="ct-badge">6 active</span>
+            </div>
+          </div>
+          <div class="cb">
+            <div class="svc-grid">
+              <div class="svc" onclick="sendQ('Classify failures for LOT-2026-0312')">
+                <div class="svc-dot g"></div>
+                <div>
+                  <div class="svc-name" style="color:var(--red)">Failure Class.</div>
+                  <div class="svc-meta" id="m-failure">loading...</div>
+                </div>
+                <div class="svc-model" id="mb-failure">—</div>
+              </div>
+              <div class="svc" onclick="sendQ('Detect anomalies on Tester-03')">
+                <div class="svc-dot g"></div>
+                <div>
+                  <div class="svc-name" style="color:var(--amber)">Anomaly Detect.</div>
+                  <div class="svc-meta" id="m-anomaly">loading...</div>
+                </div>
+                <div class="svc-model" id="mb-anomaly">—</div>
+              </div>
+              <div class="svc" onclick="sendQ('Predict yield for LOT-2026-0312')">
+                <div class="svc-dot g"></div>
+                <div>
+                  <div class="svc-name" style="color:var(--green)">Yield Predict.</div>
+                  <div class="svc-meta" id="m-yield">loading...</div>
+                </div>
+                <div class="svc-model" id="mb-yield">—</div>
+              </div>
+              <div class="svc" onclick="sendQ('Optimize test plan TP_LOGIC_28NM_V4.2')">
+                <div class="svc-dot g"></div>
+                <div>
+                  <div class="svc-name" style="color:var(--txt)">Test Optim.</div>
+                  <div class="svc-meta" id="m-testopt">loading...</div>
+                </div>
+                <div class="svc-model" id="mb-testopt">—</div>
+              </div>
+              <div class="svc" onclick="sendQ('Equipment health for all units')">
+                <div class="svc-dot a"></div>
+                <div>
+                  <div class="svc-name" style="color:var(--blue)">Equip. Health</div>
+                  <div class="svc-meta" id="m-equip">loading...</div>
+                </div>
+                <div class="svc-model" id="mb-equip">—</div>
+              </div>
+              <div class="svc" onclick="sendQ('Show current dashboard KPIs and status')">
+                <div class="svc-dot g"></div>
+                <div>
+                  <div class="svc-name" style="color:var(--txt)">Dashboard Data</div>
+                  <div class="svc-meta">data only</div>
+                </div>
+                <div class="svc-model" style="background:var(--surface3);color:var(--txt3);border-color:var(--border)">direct</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yield -->
+        <div class="card">
+          <div class="ch">
+            <div class="ct">Yield Trend — 24h</div>
+            <button class="abtn" onclick="sendQ('Analyze yield trend for last 24h, explain root causes and recommend process adjustments')">Analyze →</button>
+          </div>
+          <div class="cb">
+            <div class="yield-wrap">
+              <svg width="64" height="64" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#e2e8f0" stroke-width="6"/>
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#16a34a" stroke-width="6"
+                  stroke-dasharray="163.4" stroke-dashoffset="9.5" stroke-linecap="round"
+                  transform="rotate(-90 32 32)" id="gauge-arc"/>
+                <text x="32" y="37" text-anchor="middle" font-size="12" fill="#0f172a" font-family="Inter" font-weight="600" id="gauge-txt">—</text>
+              </svg>
+              <div>
+                <div class="g-label">Current Lot</div>
+                <div class="g-val" id="g-val">—</div>
+                <div class="g-trend" id="g-trend">Target: 92.0%</div>
+              </div>
+            </div>
+            <div class="bars" id="yield-bars"></div>
+            <div class="chart-label">Last 24 hours · Lot 2026-0312</div>
+          </div>
+        </div>
+
+      </div><!-- /row2 -->
+
+      <!-- ANOMALY TABLE -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Active Anomalies
+            <span class="ct-badge" id="anom-badge" style="background:var(--redbg);color:var(--red);border:1px solid #fecaca;">—</span>
+          </div>
+          <button class="abtn" onclick="sendQ('Summarize all active anomalies and recommend immediate SPC actions for each')">AI Summary</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="at">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Parameter</th>
+                <th>Equipment</th>
+                <th>Value</th>
+                <th>Deviation</th>
+                <th>Severity</th>
+                <th>SPC Action</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="anom-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- EQUIPMENT -->
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Equipment Fleet Health</div>
+          <button class="abtn" onclick="sendQ('Which equipment needs immediate maintenance? Provide a prioritized maintenance plan with work orders.')">Maintenance Plan</button>
+        </div>
+        <div class="cb" id="equip-list"></div>
+      </div>
+
+    </div><!-- /dash -->
+
+    <!-- ═══════ RIGHT PANEL ═══════ -->
+    <div class="right-panel">
+
+      <div class="panel-tabs">
+        <div class="ptab active" id="tab-flow" onclick="switchTab('flow')">Flow View</div>
+        <div class="ptab" id="tab-chat" onclick="switchTab('chat')">Chat</div>
+      </div>
+
+      <div class="panel-body">
+
+        <!-- FLOW TAB -->
+        <div id="pane-flow" class="flow-view">
+          <div class="flow-empty" id="flow-empty">
+            <div class="fe-icon">→</div>
+            <div class="fe-text">Ask a question to see the full agent flow<br>Input → Tool Selection → Model → Output</div>
+          </div>
+          <div id="flow-steps"></div>
+        </div>
+
+        <!-- CHAT TAB -->
+        <div id="pane-chat" class="chat-view" style="display:none">
+          <div class="chat-msgs" id="chat-msgs">
+            <div class="msg msg-ai">
+              <div class="mav">AI</div>
+              <div>
+                <div class="mbubble">I'm the <strong>SemiAI agent</strong> running on <code>qwen2.5:0.5b</code> locally. I route your questions to the correct MCP tool, which loads its dedicated model to analyse the data and stream results back here.</div>
+                <div class="mmeta">qwen2.5:0.5b · ready</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- INPUT AREA -->
+      <div class="input-area">
+        <div class="quick-row">
+          <button class="qc" onclick="sendQ('Why is yield dropping?')">Yield drop?</button>
+          <button class="qc" onclick="sendQ('Classify failures LOT-2026-0312')">Failures</button>
+          <button class="qc" onclick="sendQ('Anomalies on Tester-03')">Anomalies</button>
+          <button class="qc" onclick="sendQ('Predict yield next 24h')">Forecast</button>
+          <button class="qc" onclick="sendQ('Equipment maintenance needed?')">Maintenance</button>
+          <button class="qc" onclick="sendQ('Optimize test sequence for speed')">Optimise</button>
+        </div>
+        <div class="input-row">
+          <textarea class="ci" id="ci" placeholder="Ask about yield, failures, anomalies, equipment..." rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+          <button class="sbtn" id="sbtn" onclick="sendMsg()">→</button>
+        </div>
+      </div>
+
+    </div><!-- /right-panel -->
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────
+const API    = 'http://localhost:8080';
+const WS_URL = 'ws://localhost:8080/ws/chat';
+let ws = null, busy = false, activeTab = 'flow';
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.onload = () => { loadDashboard(); connectWS(); checkHealth(); };
+
+// ── TABS ──────────────────────────────────────────────────────────────────
+function switchTab(t) {
+  activeTab = t;
+  document.getElementById('tab-flow').classList.toggle('active', t==='flow');
+  document.getElementById('tab-chat').classList.toggle('active', t==='chat');
+  document.getElementById('pane-flow').style.display = t==='flow' ? '' : 'none';
+  document.getElementById('pane-chat').style.display = t==='chat' ? '' : 'none';
+}
+
+// ── HEALTH ────────────────────────────────────────────────────────────────
+async function checkHealth() {
+  try {
+    const r = await fetch(`${API}/health`); const d = await r.json();
+    setStatus('s-api', 'online', 's-ok');
+    const mcpOk = d.mcp?.connected ?? d.mcp_connected ?? false;
+    const toolCount = d.mcp?.tools ?? 0;
+    setStatus('s-mcp', mcpOk ? `online (${toolCount} tools)` : 'mock mode', mcpOk ? 's-ok' : 's-warn');
+    setStatus('s-ollama', 'ready', 's-ok');
+    // Read actual model names from health endpoint
+    const m = d.models || {};
+    const agentModel = d.agent_model || m.agent || 'qwen2.5:0.5b';
+    setStatus('s-agent', agentModel, 's-ok');
+    // Update service grid with real model names
+    const modelMap = {
+      failure:  m.failure  || agentModel,
+      anomaly:  m.anomaly  || agentModel,
+      yield:    m.yield    || agentModel,
+      test_opt: m.test_opt || agentModel,
+      equipment:m.equipment|| agentModel,
+    };
+    function shortName(m) { return m.split(':')[0]; }
+    if (document.getElementById('m-failure')) {
+      setText('m-failure',  modelMap.failure);   setText('mb-failure',  shortName(modelMap.failure));
+      setText('m-anomaly',  modelMap.anomaly);   setText('mb-anomaly',  shortName(modelMap.anomaly));
+      setText('m-yield',    modelMap.yield);     setText('mb-yield',    shortName(modelMap.yield));
+      setText('m-testopt',  modelMap.test_opt);  setText('mb-testopt',  shortName(modelMap.test_opt));
+      setText('m-equip',    modelMap.equipment); setText('mb-equip',    shortName(modelMap.equipment));
+    }
+    // Update chat bubble model name
+    document.querySelectorAll('.agent-model-label').forEach(el => el.textContent = agentModel);
+  } catch {
+    setStatus('s-api', 'offline', 's-err');
+    setStatus('s-mcp', '—', 's-warn');
+    setStatus('s-ollama', '—', 's-warn');
+  }
+}
+function setStatus(id, txt, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = txt;
+  el.className = cls;
+}
+
+// ── DASHBOARD DATA ────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const r = await fetch(`${API}/dashboard`); const d = await r.json();
+    renderKPIs(d.kpis);
+    renderBars(d.yield_trend);
+    renderAnomalies(d.anomalies);
+    renderEquipment(d.equipment);
+  } catch { renderMock(); }
+}
+
+function renderKPIs(k) {
+  if (!k) return;
+  const y = k.current_yield_pct;
+  setText('k-yield',  y?.toFixed(1) + '%');
+  setText('k-yield-d', `↑ ${(y - k.target_yield_pct).toFixed(1)}% above target`);
+  setText('k-fail',   k.total_failures_1h ?? '—');
+  setText('k-fail-d', `${k.critical_anomalies} critical`);
+  setText('k-anom',   k.active_anomalies ?? '—');
+  setText('k-anom-d', `${k.critical_anomalies} high severity`);
+  setText('k-cov',    k.test_coverage_pct?.toFixed(1) + '%');
+  setText('k-equip',  k.equipment_avg_health?.toFixed(0) + '%');
+  setText('k-equip-d','↓ Tester-03 warning');
+  setText('g-val',    y?.toFixed(1) + '%');
+  setText('gauge-txt',y?.toFixed(0) + '%');
+  const ok = y >= k.target_yield_pct;
+  const t  = document.getElementById('g-trend');
+  t.textContent = (ok ? '✓ On track · ' : '✗ Below ') + 'target ' + k.target_yield_pct + '%';
+  t.style.color = ok ? 'var(--green)' : 'var(--red)';
+  const badge = document.getElementById('anom-badge');
+  badge.textContent = k.active_anomalies + ' open';
+}
+
+function renderBars(trend) {
+  if (!trend?.length) return;
+  const el = document.getElementById('yield-bars'); el.innerHTML = '';
+  const vals = trend.map(t => t.yield_pct);
+  const mx = Math.max(...vals), mn = Math.min(...vals);
+  vals.forEach(v => {
+    const b = document.createElement('div'); b.className = 'bar';
+    b.style.height = ((v-mn)/(mx-mn+.1)*44+8) + 'px';
+    b.style.background = v >= 94 ? '#16a34a' : v >= 92 ? '#2563eb' : '#d97706';
+    b.style.opacity = '.75';
+    b.title = v.toFixed(1) + '%';
+    el.appendChild(b);
+  });
+}
+
+function renderAnomalies(anoms) {
+  if (!anoms) return;
+  document.getElementById('anom-tbody').innerHTML = anoms.map(a => `
+    <tr>
+      <td style="font-family:var(--mono);font-size:11px;font-weight:500;color:var(--txt2)">${a.id}</td>
+      <td style="font-weight:500">${a.parameter}</td>
+      <td style="color:var(--txt2)">${a.equipment}</td>
+      <td class="${a.severity==='HIGH'?'val-red':a.severity==='MEDIUM'?'val-amber':'val-normal'}">${a.value}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--txt2)">${(a.sigma||0).toFixed(1)}σ</td>
+      <td><span class="sev ${a.severity==='HIGH'?'sh':a.severity==='MEDIUM'?'sm':'sl'}">${a.severity}</span></td>
+      <td style="color:var(--txt2);font-size:11px">${a.spc_action}</td>
+      <td><button class="abtn" onclick="sendQ('Analyze anomaly ${a.id}: ${a.parameter} on ${a.equipment} value ${a.value}, ${(a.sigma||0).toFixed(1)} sigma')">Ask AI</button></td>
+    </tr>`).join('');
+}
+
+function renderEquipment(fleet) {
+  if (!fleet) return;
+  const gc = {A:'var(--green)',B:'var(--green)',C:'var(--amber)',D:'var(--amber)',F:'var(--red)'};
+  const gbg= {A:'var(--greenbg)',B:'var(--greenbg)',C:'var(--amberbg)',D:'var(--amberbg)',F:'var(--redbg)'};
+  document.getElementById('equip-list').innerHTML = fleet.map(e => `
+    <div class="er" style="cursor:pointer" onclick="sendQ('Check health of ${e.id} in detail')">
+      <span class="en">${e.id}</span>
+      <span class="et" style="color:var(--txt3)">${e.type||''}</span>
+      <div class="hbar">
+        <div class="hfill" style="width:${e.health}%;background:${e.health>85?'var(--green)':e.health>70?'var(--amber)':'var(--red)'}"></div>
+      </div>
+      <span class="hs" style="color:${e.health>85?'var(--green)':e.health>70?'var(--amber)':'var(--red)'}">${e.health}</span>
+      <div class="eg" style="background:${gbg[e.grade]||'var(--surface3)'};color:${gc[e.grade]||'var(--txt2)'};">${e.grade}</div>
+      ${e.alerts>0?`<span class="ea">⚠ ${e.alerts}</span>`:''}
+    </div>`).join('');
+}
+
+function renderMock() {
+  renderKPIs({current_yield_pct:94.2,target_yield_pct:92.0,total_failures_1h:47,active_anomalies:4,critical_anomalies:1,equipment_avg_health:86,test_coverage_pct:98.7});
+  renderBars(Array.from({length:24},()=>({yield_pct:91+Math.random()*4})));
+  renderAnomalies([
+    {id:'ANO-2847',parameter:'V_threshold',equipment:'Tester-03',value:0.823,sigma:3.2,severity:'HIGH',spc_action:'Investigate'},
+    {id:'ANO-2846',parameter:'contact_resistance',equipment:'Handler-01',value:4.2,sigma:2.3,severity:'MEDIUM',spc_action:'Monitor'},
+    {id:'ANO-2844',parameter:'temperature_delta',equipment:'Oven-02',value:3.1,sigma:1.9,severity:'MEDIUM',spc_action:'Monitor'},
+    {id:'ANO-2840',parameter:'probe_force',equipment:'Prober-04',value:78.0,sigma:1.1,severity:'LOW',spc_action:'Monitor'},
+  ]);
+  renderEquipment([
+    {id:'Tester-01',type:'Advantest T2000',health:94,grade:'A',alerts:0},
+    {id:'Tester-02',type:'Advantest T2000',health:88,grade:'B',alerts:1},
+    {id:'Tester-03',type:'Advantest T2000',health:67,grade:'D',alerts:3},
+    {id:'Handler-01',type:'Delta SCAN',health:91,grade:'A',alerts:1},
+    {id:'Prober-04',type:'Tokyo El.',health:85,grade:'B',alerts:1},
+    {id:'Oven-02',type:'Thermotron',health:79,grade:'C',alerts:2},
+  ]);
+}
+
+// ── WEBSOCKET ─────────────────────────────────────────────────────────────
+function connectWS() {
+  try {
+    ws = new WebSocket(WS_URL);
+    ws.onopen  = () => setStatus('s-api','online','s-ok');
+    ws.onclose = () => { ws = null; setTimeout(connectWS, 3000); };
+    ws.onerror = () => { ws = null; };
+  } catch { ws = null; }
+}
+
+// ── SEND ──────────────────────────────────────────────────────────────────
+function sendQ(t) { document.getElementById('ci').value = t; sendMsg(); }
+
+async function sendMsg() {
+  if (busy) return;
+  const ci  = document.getElementById('ci');
+  const txt = ci.value.trim();
+  if (!txt) return;
+  ci.value = ''; busy = true;
+  document.getElementById('sbtn').disabled = true;
+  switchTab('flow');
+  clearFlow();
+  addUserBubble(txt);
+  addFlowStep('status','→','Routing query',`"${txt.substring(0,55)}${txt.length>55?'…':''}"`,true,false,'fs-status','status-step');
+
+  if (ws && ws.readyState === WebSocket.OPEN) await handleWS(txt);
+  else await handleHTTP(txt);
+
+  busy = false;
+  document.getElementById('sbtn').disabled = false;
+}
+
+// ── WS HANDLER ────────────────────────────────────────────────────────────
+async function handleWS(txt) {
+  let answerEl = null, answerTxt = '', toolStepIds = {};
+  return new Promise(resolve => {
+    ws.send(JSON.stringify({message: txt}));
+    function handler(ev) {
+      const e = JSON.parse(ev.data);
+      if (e.type === 'status') {
+        updateFlowStep('status-step', e.data.message);
+
+      } else if (e.type === 'tool_plan') {
+        removeStep('status-step');
+        addFlowStep('plan','🔀','Tool plan selected',
+          `<strong>Agent:</strong> ${e.data.reasoning||''}<br>` +
+          `<strong>Tools:</strong> ${e.data.tools.join(', ')}`,
+          false, false, 'fs-plan', 'plan-step');
+
+      } else if (e.type === 'tool_start') {
+        const sid = 'ts-' + e.data.tool;
+        toolStepIds[e.data.tool] = sid;
+        addFlowStep('tool', '⚙', e.data.tool,
+          `<div class="tool-detail">` +
+          `<span class="td-key">model  </span><span class="td-model">${e.data.model}</span><br>` +
+          `<span class="td-key">args   </span><span class="td-val">${JSON.stringify(e.data.args)}</span>` +
+          `</div>`, true, true, 'fs-tool-run', sid);
+
+      } else if (e.type === 'tool_done') {
+        finishToolStep(toolStepIds[e.data.tool], e.data.tool, e.data.model, e.data.summary);
+
+      } else if (e.type === 'token') {
+        if (!answerEl) answerEl = addAnswerStep();
+        answerTxt += e.data.token;
+        answerEl.innerHTML = fmtMd(answerTxt);
+        document.getElementById('flow-steps').parentElement.scrollTop = 9999;
+
+      } else if (e.type === 'done') {
+        addChatAiMsg(answerTxt, e.data.model);
+        ws.removeEventListener('message', handler);
+        resolve();
+
+      } else if (e.type === 'error') {
+        addFlowStep('error','!','Error', e.data.message, false, false, 'fs-tool-run');
+        ws.removeEventListener('message', handler);
+        resolve();
+      }
+    }
+    ws.addEventListener('message', handler);
+  });
+}
+
+// ── HTTP FALLBACK ─────────────────────────────────────────────────────────
+async function handleHTTP(txt) {
+  updateFlowStep('status-step', 'Sending via REST...');
+  try {
+    const r = await fetch(`${API}/chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:txt})});
+    const d = await r.json();
+    removeStep('status-step');
+    if (d.plan) {
+      addFlowStep('plan','🔀','Tool plan',
+        `Agent: ${d.plan.reasoning||''}<br>Tools: ${(d.plan.tools||[]).map(t=>t.name).join(', ')}`,
+        false,false,'fs-plan');
+    }
+    for (const tr of (d.tool_results||[])) {
+      addFlowStep('tool','✓',tr.tool,
+        `<div class="tool-detail"><span class="td-key">result: </span><span class="td-val">${JSON.stringify(tr.result).substring(0,120)}…</span></div>`,
+        false,false,'fs-tool-done');
+    }
+    const el = addAnswerStep();
+    el.innerHTML = fmtMd(d.answer||'');
+    addChatAiMsg(d.answer||'', d.model);
+  } catch {
+    removeStep('status-step');
+    addFlowStep('error','!','API offline',
+      'Start the server: <code>python agent/api_gateway.py</code> and ensure Ollama is running.',
+      false,false,'fs-tool-run');
+  }
+}
+
+// ── FLOW HELPERS ──────────────────────────────────────────────────────────
+function clearFlow() {
+  document.getElementById('flow-steps').innerHTML = '';
+  document.getElementById('flow-empty').style.display = 'none';
+}
+
+function addFlowStep(type, icon, title, body, spinner=false, loading=false, cls='fs-status', id='') {
+  const el = document.createElement('div');
+  el.className = `flow-step ${cls}`;
+  if (id) el.id = id;
+  el.innerHTML = `
+    <div class="fsh">
+      <span class="fsi">${icon}</span>
+      <span class="fst">${title}</span>
+      ${spinner ? '<div class="spinner"></div>' : ''}
+    </div>
+    <div class="fsb">${body}</div>`;
+  document.getElementById('flow-steps').appendChild(el);
+  el.scrollIntoView({behavior:'smooth',block:'end'});
+  return el;
+}
+
+function addAnswerStep() {
+  const el = document.createElement('div');
+  el.className = 'flow-step fs-answer';
+  el.innerHTML = `
+    <div class="fsh">
+      <span class="fsi">✦</span>
+      <span class="fst">Agent answer</span>
+      <span class="fsb-badge" style="background:var(--purplebg);color:var(--purple);border:1px solid #ddd6fe;">qwen2.5:0.5b</span>
+    </div>
+    <div class="fsb"><div class="answer-stream" id="ans-body"></div></div>`;
+  document.getElementById('flow-steps').appendChild(el);
+  el.scrollIntoView({behavior:'smooth',block:'end'});
+  return el.querySelector('#ans-body');
+}
+
+function finishToolStep(sid, tool, model, summary) {
+  const el = document.getElementById(sid); if (!el) return;
+  el.className = 'flow-step fs-tool-done';
+  el.querySelector('.fsh').innerHTML =
+    `<span class="fsi">✓</span><span class="fst">${tool}</span>` +
+    `<span class="fsb-badge" style="background:var(--greenbg);color:var(--green);border:1px solid #bbf7d0;">${model}</span>`;
+  el.querySelector('.fsb').innerHTML =
+    `<div class="tool-detail">` +
+    `<span class="td-key">model  </span><span class="td-model">${model}</span><br>` +
+    `<span class="td-key">result </span><span class="td-val">${summary||'OK'}</span>` +
+    `</div>`;
+}
+
+function removeStep(id) { document.getElementById(id)?.remove(); }
+function updateFlowStep(id, msg) {
+  const el = document.getElementById(id);
+  if (el) { const b = el.querySelector('.fsb'); if (b) b.textContent = msg; }
+}
+
+// ── CHAT HELPERS ──────────────────────────────────────────────────────────
+function addUserBubble(txt) {
+  const msgs = document.getElementById('chat-msgs');
+  const d = document.createElement('div'); d.className = 'msg msg-user';
+  d.innerHTML = `<div class="mav">You</div><div><div class="mbubble">${escH(txt)}</div></div>`;
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addChatAiMsg(txt, model='') {
+  const msgs = document.getElementById('chat-msgs');
+  const d = document.createElement('div'); d.className = 'msg msg-ai';
+  d.innerHTML = `<div class="mav">AI</div><div>
+    <div class="mbubble">${fmtMd(txt)}</div>
+    <div class="mmeta">${model} · ${new Date().toLocaleTimeString()}</div>
+  </div>`;
+  msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────────────
+function fmtMd(t) {
+  return (t||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
+    .replace(/\n\n/g,'</p><p style="margin-top:7px">')
+    .replace(/\n/g,'<br>');
+}
+function escH(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function setText(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
+</script>
+</body>
+</html>
